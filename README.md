@@ -1,54 +1,39 @@
-# Blog Backend (Module 02 - Backend Development)
+# Module 03: Database Integration
 
-A Node.js + Express.js REST API with User Registration, User Login and Create Blog, plus a small frontend (in `public/`) connected to the APIs.
+Blog application built with Express, EJS and MongoDB (Mongoose).
+Timeline: 07/11/2026 to 10/11/2026.
 
 ## Key objectives covered
 
-1. Backend server using Node.js and Express.js: `server.js`
-2. REST APIs for the application: `routes/`
-3. APIs for User Registration, User Login, Create Blog
-4. Frontend connected to the backend APIs: `public/index.html` (served by Express)
+| Objective | Where |
+| --- | --- |
+| Connect the application with MongoDB | `config/db.js`, called from `server.js` |
+| Store user credentials and blog data securely | `models/User.js` (bcrypt, cost 12, `select: false`), `models/Blog.js`, `POST /register` |
+| Retrieve and display all blogs from the database | `GET /` in `routes/blogs.js`, `views/index.ejs` |
+| Page to view individual blog details | `GET /blogs/:id`, `views/show.ejs` |
 
-## Setup
+Using Supabase instead? Keep the routes and views, and replace `config/db.js` and the two models with Supabase client calls.
+
+## Run it
 
 ```bash
 npm install
-cp .env.example .env      # then set JWT_SECRET
-npm start
+cp .env.example .env      # set MONGODB_URI (local MongoDB or Atlas)
+npm run seed              # adds 3 sample blogs
+npm run dev               # http://localhost:3000
 ```
 
-Open http://localhost:5000
+## Routes
 
-## API
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/` | List all blogs |
+| GET | `/blogs/:id` | Single blog page |
+| GET | `/register` | Registration form |
+| POST | `/register` | Create user (password is hashed before saving) |
 
-| Method | Endpoint             | Auth   | Body                         |
-|--------|----------------------|--------|------------------------------|
-| POST   | `/api/auth/register` | none   | `name`, `email`, `password`  |
-| POST   | `/api/auth/login`    | none   | `email`, `password`          |
-| GET    | `/api/blogs`         | none   | -                            |
-| POST   | `/api/blogs`         | Bearer | `title`, `content`           |
+## Deliverables checklist
 
-Login returns a JWT. Send it as `Authorization: Bearer <token>` to create a blog.
-
-### Example
-
-```bash
-curl -X POST localhost:5000/api/auth/register -H "Content-Type: application/json" \
-  -d '{"name":"Vishvjit","email":"v@example.com","password":"secret123"}'
-
-curl -X POST localhost:5000/api/auth/login -H "Content-Type: application/json" \
-  -d '{"email":"v@example.com","password":"secret123"}'
-
-curl -X POST localhost:5000/api/blogs -H "Content-Type: application/json" \
-  -H "Authorization: Bearer <token>" -d '{"title":"Hello","content":"My first blog"}'
-```
-
-## Notes
-
-- Passwords are hashed with bcryptjs; auth uses JWT.
-- Data is stored in `data/db.json` (created automatically) so no database is needed. To use MongoDB, replace `db.js` and the data access in `routes/`.
-
-## Deliverables
-
-- GitHub repo: push this folder
-- LinkedIn post: share what you built
+- [ ] Push this folder to a GitHub repo (`.env` is git-ignored)
+- [ ] Publish a LinkedIn post about the module
+- [ ] Submit both links on the Submit Deliverables page

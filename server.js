@@ -1,36 +1,36 @@
 require('dotenv').config();
-
 const path = require('path');
 const express = require('express');
-const cors = require('cors');
-
-const authRoutes = require('./routes/auth');
-const blogRoutes = require('./routes/blogs');
+const connectDB = require('./config/db');
 
 const app = express();
-const PORT = process.env.PORT || 5000;
 
-app.use(cors());
-app.use(express.json());
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.locals.formatDate = (d) =>
+  new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
-// API routes
-app.use('/api/auth', authRoutes);
-app.use('/api/blogs', blogRoutes);
-
-app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
-
-// Frontend (static files from /public)
+app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Unknown API route
-app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
+app.use('/', require('./routes/blogs'));
+app.use('/', require('./routes/auth'));
 
-// Central error handler
+app.use((req, res) => {
+  res.status(404).render('error', { title: 'Not found', message: 'Page not found.' });
+});
+
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err);
-  res.status(500).json({ message: 'Internal server error' });
+  res.status(500).render('error', { title: 'Server error', message: 'Something went wrong.' });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+const PORT = process.env.PORT || 3000;
+
+connectDB()
+  .then(() => app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`)))
+  .catch((err) => {
+    console.error('Startup failed:', err.message);
+    process.exit(1);
+  });
